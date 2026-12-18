@@ -1,0 +1,7 @@
+# Config, scripts, CI, migrations and dependency manifests need the owner's review.
+/.claude/ @gustavolimav
+/scripts/ @gustavolimav
+/.github/ @gustavolimav
+/infra/migrations/ @gustavolimav
+/package.json @gustavolimav
+/package-lock.json @gustavolimav
