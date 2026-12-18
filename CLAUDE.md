@@ -10,21 +10,13 @@ Stack: Next.js 14, TypeScript, PostgreSQL (raw SQL, no ORM), Jest integration te
 
 ## Architecture
 
-```
-pages/api/v1/   → HTTP delivery layer (route handlers, no business logic)
-models/         → Domain/business logic (pure functions, no HTTP knowledge)
-infra/          → Technical plumbing (DB client, error classes, middleware)
-types/index.ts  → Single source of truth for all TypeScript interfaces
-tests/          → Integration tests only (hit the live server + real DB)
-```
-
-**Rule:** business logic lives in `models/`, never in `pages/` or `infra/`.
+Lógica de negócio fica em `models/`, nunca em `pages/` ou `infra/`: os handlers em `pages/api/v1/` só traduzem HTTP, e isso mantém os models testáveis sem servidor. Tipos compartilhados ficam em `types/index.ts`.
 
 ---
 
-## Autonomous development workflow (mandatory)
+## Autonomous development workflow
 
-All feature/fix/refactor work — whether done by a human-directed session or an
+O repo depende desta metodologia (specs, gates e verifier são lidos por outros docs). All feature/fix/refactor work — whether done by a human-directed session or an
 autonomous agent cycle — goes through the **`tlc-spec-driven`** methodology,
 vendored at `.claude/skills/tlc-spec-driven/` (from
 [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills),
@@ -214,15 +206,9 @@ npm run commit           # Interactive conventional commit (Commitizen)
 
 ---
 
-## Definition of Done — mandatory before closing any task
+## Definition of Done
 
-Every task (feature, fix, refactor) is only considered complete when ALL of the following pass locally:
-
-1. **Formatting** — `npm run sf` exits with no errors (Prettier + ESLint clean)
-2. **Tests** — `npm test` passes with no failures (full integration suite against real DB)
-
-Do not mark a task done, open a PR, or commit a "done" message until both commands exit 0.
-If Docker is not running, start it first with `npm run services:up` before running tests.
+Antes de fechar uma tarefa, rode `bash scripts/check.sh` (o mesmo script roda no hook Stop do Claude Code remoto): prettier, eslint e typecheck sempre; os testes de integração (`npm test`) só rodam se Docker estiver disponível, e o script avisa explicitamente quando os pula. Sem os testes de integração a tarefa não está verificada: rode `npm test` onde houver Docker antes de abrir o PR. Motivo: o CI cobre os mesmos passos, e falhar localmente é mais barato que falhar no PR. Se o Docker estiver parado, `npm run services:up`.
 
 ---
 
@@ -268,30 +254,6 @@ If Docker is not running, start it first with `npm run services:up` before runni
 
 ---
 
-## Current state (as of 2026-07-16)
+## Current state
 
-Completed: user registration, login, session auth middleware, profile get/update,
-logout, authorization guards, soft-delete accounts, rate limiting, pre-Phase-3
-security hardening, Phase 3 (documents: S3/MinIO-backed upload, validation,
-CRUD API), Phase 4 (share links: CRUD, password/expiry/revocation, public
-share endpoint), Phase 5 (analytics: view recording with 30-min dedup,
-per-link and per-document aggregation), Phase 6 (full frontend: App
-Router + Tailwind v4/shadcn foundation, auth forms, dashboard, document
-detail/share links, public PDF viewer, analytics visualization, account
-settings), Phase 7 (engagement/trust/growth: view notifications, per-page
-heatmaps, composite engagement score, NDA gate, watermarking, email
-allow-list, custom branding, OG meta tags, duplicate-link-settings), and
-Phase 8 (AI features: auto-summarization, summary endpoint, viewer chat
-(RAG) with SSE streaming, analytics insights, drop-off suggestions,
-AI-drafted follow-up email suggestions — bring-your-own-key model, each
-document owner pastes their own Anthropic API key in Settings
-(encrypted at rest via `infra/encryption.ts`/`ENCRYPTION_KEY`), and every
-AI feature on their documents runs against that key; features degrade
-gracefully — fire-and-forget ones (summarization, insights) silently
-no-op, synchronous ones (chat, follow-up email) return a clear `503` —
-when the owner hasn't configured one).
-Next up: Phase 9 (team workspaces & data rooms) or Phase 10
-(monetization) — see `TODO.md` for the full phased roadmap and
-`user-stories/phase-6-frontend/` for the per-block Phase 6 specs (each has
-a 2026-07-13 alignment note reconciling it with the App Router / shadcn
-decisions).
+O resumo de fases concluídas e próximos passos vive em `docs/estado-atual.md` (datado de 2026-07-16) e no roadmap `TODO.md`, que é mais recente. Em caso de conflito, `TODO.md` e o código vencem.
