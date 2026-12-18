@@ -5,7 +5,9 @@ WARP.md
 tsconfig.tsbuildinfo
 uploads/
 .DS_Store
-.claude/
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
 
 # Playwright e2e artifacts
 test-results/
